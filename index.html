@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Billing App</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="modern-effects.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <h1>📊 Billing App</h1>
+                <p>Complete Business Solution</p>
+            </div>
+            <nav>
+                <button class="nav-btn active" data-page="dashboard">📈 Dashboard</button>
+                <button class="nav-btn" data-page="items">📦 Items</button>
+                <button class="nav-btn" data-page="barcode-print">🏷️ Print Barcodes</button>
+                <button class="nav-btn" data-page="customers">👥 Customers</button>
+                <button class="nav-btn" data-page="suppliers">🏭 Suppliers</button>
+                <button class="nav-btn" data-page="sales">🧾 Sales</button>
+                <button class="nav-btn" data-page="purchases">📥 Purchases</button>
+                <button class="nav-btn" data-page="reports">📊 Reports</button>
+                <button class="nav-btn" data-page="settings">⚙️ Settings</button>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content">
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboard">
+                <h2>Dashboard</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Items</h3>
+                        <p class="stat-value" id="stat-items">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Customers</h3>
+                        <p class="stat-value" id="stat-customers">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Suppliers</h3>
+                        <p class="stat-value" id="stat-suppliers">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Billing Invoices</h3>
+                        <p class="stat-value" id="stat-sales">0</p>
+                    </div>
+                </div>
+                <div class="recent-activity">
+                    <h3>Recent Billing</h3>
+                    <div id="recent-sales"></div>
+                </div>
+            </div>
+
+            <!-- Items Page -->
+            <div class="page" id="items">
+                <div class="page-header">
+                    <h2>Items / Products</h2>
+                    <button class="btn btn-primary" onclick="app.showItemForm()">+ Add Item</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="item-search" placeholder="Search items..." onkeyup="app.searchItems(this.value)">
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Category</th>
+                            <th>Barcode</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-table"></tbody>
+                </table>
+            </div>
+
+            <!-- Customers Page -->
+            <div class="page" id="customers">
+                <div class="page-header">
+                    <h2>Customers</h2>
+                    <button class="btn btn-primary" onclick="app.showCustomerForm()">+ Add Customer</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="customer-search" placeholder="Search customers..." onkeyup="app.searchCustomers(this.value)">
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Balance</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customers-table"></tbody>
+                </table>
+            </div>
+
+            <!-- Suppliers Page -->
+            <div class="page" id="suppliers">
+                <div class="page-header">
+                    <h2>Suppliers</h2>
+                    <button class="btn btn-primary" onclick="app.showSupplierForm()">+ Add Supplier</button>
+                </div>
+                <div class="search-box">
+                    <input type="text" id="supplier-search" placeholder="Search suppliers..." onkeyup="app.searchSuppliers(this.value)">
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Balance</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="suppliers-table"></tbody>
+                </table>
+            </div>
+
+            <!-- Sales Page -->
+            <div class="page" id="sales">
+                <div class="page-header">
+                    <div>
+                        <h2>💳 Billing</h2>
+                        <p style="margin: 0; color: #666; font-size: 14px;">Create and manage billing transactions</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" onclick="app.filterSales('all')">All</button>
+                        <button class="btn" onclick="app.filterSales('paid')">Paid</button>
+                        <button class="btn" onclick="app.filterSales('pending')">Pending</button>
+                        <button class="btn btn-primary" onclick="app.showSalesForm()">+ New Invoice</button>
+                    </div>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Payment</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sales-table"></tbody>
+                </table>
+            </div>
+
+            <!-- Purchases Page -->
+            <div class="page" id="purchases">
+                <div class="page-header">
+                    <h2>Purchase Invoices</h2>
+                    <button class="btn btn-primary" onclick="app.showPurchaseForm()">+ New Purchase</button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Invoice #</th>
+                            <th>Date</th>
+                            <th>Supplier</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="purchases-table"></tbody>
+                </table>
+            </div>
+
+            <!-- Reports Page -->
+            <div class="page" id="reports">
+                <h2>Reports</h2>
+                <div class="reports-grid">
+                    <div class="report-card" onclick="app.generateReport('sales')">
+                        <h3>📊 Billing Report</h3>
+                        <p>View detailed billing transactions</p>
+                    </div>
+                    <div class="report-card" onclick="app.generateReport('purchases')">
+                        <h3>📥 Purchase Report</h3>
+                        <p>View purchase history</p>
+                    </div>
+                    <div class="report-card" onclick="app.generateReport('stock')">
+                        <h3>📦 Stock Report</h3>
+                        <p>Current inventory levels</p>
+                    </div>
+                    <div class="report-card" onclick="app.generateReport('profit')">
+                        <h3>💰 Profit & Loss</h3>
+                        <p>Financial performance</p>
+                    </div>
+                </div>
+                <div id="report-output" class="report-output"></div>
+            </div>
+
+            <!-- Barcode Print Page -->
+            <div class="page" id="barcode-print">
+                <div class="page-header">
+                    <h2>🏷️ Print Barcodes</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" onclick="app.selectAllBarcodes()">☑️ Select All</button>
+                        <button class="btn" onclick="app.deselectAllBarcodes()">☐ Deselect All</button>
+                        <button class="btn btn-primary" onclick="app.printSelectedBarcodes()">🖨️ Print Selected</button>
+                    </div>
+                </div>
+                
+                <div class="search-box" style="display: flex; gap: 15px; align-items: center;">
+                    <div style="flex: 1;">
+                        <input type="text" id="barcode-search" placeholder="Search items..." onkeyup="app.searchBarcodePrint(this.value)" style="width: 100%;">
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label for="barcode-layout-select" style="font-size: 14px; color: #666; white-space: nowrap;">Layout:</label>
+                        <select id="barcode-layout-select" class="btn" style="background: white; border: 1px solid #ddd; padding: 5px 10px;">
+                            <option value="grid">Standard Grid</option>
+                            <option value="2up">2-Up (1 Col, 2 Rows)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Label Designer Controls -->
+                <div class="print-controls-panel" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 25px;">
+                    <h4 style="margin: 0 0 15px 0; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+                        🎨 Label Designer Options (Bartender Style)
+                    </h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div class="control-group">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="lbl-show-name" checked>
+                                <span>Show Item Name</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 10px;">
+                                <input type="checkbox" id="lbl-show-price" checked>
+                                <span>Show Sale Price</span>
+                            </label>
+                        </div>
+                        <div class="control-group">
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                                <input type="checkbox" id="lbl-show-company">
+                                <span>Show Company Name</span>
+                            </label>
+                            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-top: 10px;">
+                                <input type="checkbox" id="lbl-show-mrp">
+                                <span>Show MRP (Strike)</span>
+                            </label>
+                        </div>
+                        <div class="control-group">
+                            <label style="display: block; margin-bottom: 5px; font-size: 13px; font-weight: 500;">Code Type:</label>
+                            <select id="lbl-barcode-type" class="btn" style="width: 100%; background: white; border: 1px solid #ddd; padding: 5px;">
+                                <option value="barcode">Standard Barcode (Code128)</option>
+                                <option value="qrcode">QR Code</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label style="display: block; margin-bottom: 5px; font-size: 13px; font-weight: 500;">Font Size:</label>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <input type="range" id="lbl-font-size" min="8" max="18" value="12" style="flex: 1;">
+                                <span id="lbl-font-size-val">12px</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="barcode-grid" id="barcode-grid">
+                    <!-- Items with barcodes will be loaded here -->
+                </div>
+
+                <div class="no-items" id="no-barcodes" style="display: none; text-align: center; padding: 40px; color: #666;">
+                    <h3>🚫 No Items with Barcodes</h3>
+                    <p>Add barcodes to your items first, then they'll appear here for printing.</p>
+                    <button class="btn btn-primary" onclick="app.navigate('items')">Go to Items</button>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="settings">
+                <h2>Settings</h2>
+                <div class="settings-form">
+                    <h3>Business Information</h3>
+                    <label>Business Name:</label>
+                    <input type="text" id="business-name" placeholder="Your Business Name">
+                    
+                    <label>Address:</label>
+                    <textarea id="business-address" placeholder="Business Address"></textarea>
+                    
+                    <label>Phone:</label>
+                    <input type="text" id="business-phone" placeholder="Phone Number">
+                    
+                    <label>Email:</label>
+                    <input type="email" id="business-email" placeholder="Email">
+                    
+                    <label>GST Number:</label>
+                    <input type="text" id="business-gst" placeholder="GST Number (optional)">
+
+                    <h3>🖨️ Printer & Label Settings</h3>
+                    <div style="background: #f1f5f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div>
+                                <label>Label Width (mm):</label>
+                                <input type="number" id="ptr-width" value="40" min="20" max="100">
+                            </div>
+                            <div>
+                                <label>Label Height (mm):</label>
+                                <input type="number" id="ptr-height" value="30" min="20" max="150">
+                            </div>
+                        </div>
+                        <p style="font-size: 12px; color: #64748b; margin-top: 10px;">
+                            💡 Common sizes: 40x30mm (Single), 100x135mm (2-Up), 50x25mm (Small).
+                        </p>
+                        <div style="margin-top: 15px; display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" onclick="app.printTestLabel()">🖨️ Print Test Label</button>
+                            <button class="btn" onclick="app.resetPrinterSettings()">🔄 Reset to Defaults</button>
+                        </div>
+                    </div>
+                    
+                    <h3>Invoice Settings</h3>
+                    <label>
+                        <input type="checkbox" id="enable-gst"> Enable GST (18%)
+                    </label>
+                    
+                    <h3>Data Management</h3>
+                    <button class="btn btn-primary" onclick="app.exportData()">📥 Export Data</button>
+                    <button class="btn" onclick="app.importData()">📤 Import Data</button>
+                    <button class="btn btn-danger" onclick="app.clearAllData()">🗑️ Clear All Data</button>
+                    
+                    <br><br>
+                    <button class="btn btn-primary" onclick="app.saveSettings()">💾 Save Settings</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Item Form -->
+    <div class="modal" id="modal-item">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="item-modal-title">Add Item</h3>
+                <button class="close-btn" onclick="app.closeModal('modal-item')">&times;</button>
+            </div>
+            <form onsubmit="app.saveItem(event)">
+                <input type="hidden" id="item-id">
+                <label>Item Name: *</label>
+                <input type="text" id="item-name" required>
+                
+                <label>Barcode:</label>
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="item-barcode" placeholder="Auto-generated or custom" style="flex: 1;">
+                    <button type="button" class="btn btn-small" onclick="app.generateBarcode()">🔄 Generate</button>
+                </div>
+                <div id="barcode-preview" style="margin-top: 10px; text-align: center; display: none;">
+                    <svg id="barcode-svg"></svg>
+                </div>
+                
+                <label>Category:</label>
+                <input type="text" id="item-category">
+                
+                <label>Unit:</label>
+                <select id="item-unit">
+                    <option>pcs</option>
+                    <option>kg</option>
+                    <option>ltr</option>
+                    <option>box</option>
+                </select>
+                
+                <label>Purchase Price:</label>
+                <input type="number" id="item-purchase-price" step="0.01">
+                
+                <label>Sale Price: *</label>
+                <input type="number" id="item-sale-price" step="0.01" required>
+                
+                <label>Stock Quantity:</label>
+                <input type="number" id="item-stock" value="0">
+                
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn" onclick="app.closeModal('modal-item')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Customer Form -->
+    <div class="modal" id="modal-customer">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="customer-modal-title">Add Customer</h3>
+                <button class="close-btn" onclick="app.closeModal('modal-customer')">&times;</button>
+            </div>
+            <form onsubmit="app.saveCustomer(event)">
+                <input type="hidden" id="customer-id">
+                <label>Name: *</label>
+                <input type="text" id="customer-name" required>
+                
+                <label>Phone:</label>
+                <input type="text" id="customer-phone">
+                
+                <label>Email:</label>
+                <input type="email" id="customer-email">
+                
+                <label>Address:</label>
+                <textarea id="customer-address"></textarea>
+                
+                <label>Opening Balance:</label>
+                <input type="number" id="customer-balance" step="0.01" value="0">
+                
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn" onclick="app.closeModal('modal-customer')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Supplier Form -->
+    <div class="modal" id="modal-supplier">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="supplier-modal-title">Add Supplier</h3>
+                <button class="close-btn" onclick="app.closeModal('modal-supplier')">&times;</button>
+            </div>
+            <form onsubmit="app.saveSupplier(event)">
+                <input type="hidden" id="supplier-id">
+                <label>Name: *</label>
+                <input type="text" id="supplier-name" required>
+                
+                <label>Phone:</label>
+                <input type="text" id="supplier-phone">
+                
+                <label>Email:</label>
+                <input type="email" id="supplier-email">
+                
+                <label>Address:</label>
+                <textarea id="supplier-address"></textarea>
+                
+                <label>Opening Balance:</label>
+                <input type="number" id="supplier-balance" step="0.01" value="0">
+                
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn" onclick="app.closeModal('modal-supplier')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Sales Invoice Form -->
+    <div class="modal modal-large" id="modal-sales">
+        <div class="modal-content modern-invoice">
+            <div class="modal-header">
+                <div>
+                    <h3>💳 New Billing Invoice</h3>
+                    <p style="margin: 0; color: #666; font-size: 13px;">Create a new billing transaction</p>
+                </div>
+                <button class="close-btn" onclick="app.closeModal('modal-sales')">&times;</button>
+            </div>
+            <form onsubmit="app.saveSales(event)">
+                <input type="hidden" id="sales-id">
+                
+                <!-- Customer & Date Section -->
+                <div class="invoice-section">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>📅 Invoice Date:</label>
+                            <input type="date" id="sales-date" required>
+                        </div>
+                        <div class="form-col">
+                            <label>👤 Customer:</label>
+                            <div style="display: flex; gap: 8px;">
+                                <select id="sales-customer" style="flex: 1;">
+                                    <option value="">Walk-in Customer</option>
+                                </select>
+                                <button type="button" class="btn btn-small" onclick="app.quickAddCustomer()" title="Quick Add Customer">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items Section -->
+                <div class="invoice-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h4 style="margin: 0;">📦 Items</h4>
+                        <button type="button" class="btn btn-small" onclick="app.addSalesItem()">+ Add Item</button>
+                    </div>
+                    
+                    <!-- Quick Item Search -->
+                    <div style="margin-bottom: 15px;">
+                        <input type="text" 
+                               id="invoice-item-search" 
+                               placeholder="🔍 Quick search items by name, category, or barcode..." 
+                               onkeyup="app.searchInvoiceItems(this.value)"
+                               onfocus="app.showInvoiceSearchResults()"
+                               style="width: 100%; padding: 10px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;">
+                        <div id="invoice-search-results" style="display: none; position: relative; background: white; border: 2px solid #3b82f6; border-radius: 8px; margin-top: 8px; max-height: 300px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1);"></div>
+                    </div>
+                    
+                    <div class="invoice-table-wrapper">
+                        <table class="invoice-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40%;">Item</th>
+                                    <th style="width: 15%;">Qty</th>
+                                    <th style="width: 20%;">Price</th>
+                                    <th style="width: 20%;">Amount</th>
+                                    <th style="width: 5%;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-items"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Payment & Discount Section -->
+                <div class="invoice-section">
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>💰 Payment Method:</label>
+                            <select id="sales-payment-method">
+                                <option value="cash">💵 Cash</option>
+                                <option value="card">💳 Card</option>
+                                <option value="upi">📱 UPI</option>
+                                <option value="bank">🏦 Bank Transfer</option>
+                                <option value="cheque">📝 Cheque</option>
+                            </select>
+                        </div>
+                        <div class="form-col">
+                            <label>📊 Payment Status:</label>
+                            <select id="sales-payment-status">
+                                <option value="paid">✅ Paid</option>
+                                <option value="pending">⏳ Pending</option>
+                                <option value="partial">🔄 Partial</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>🎁 Discount:</label>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="number" id="sales-discount" step="0.01" value="0" min="0" onchange="app.calculateSalesTotal()" style="flex: 1;">
+                                <select id="sales-discount-type" onchange="app.calculateSalesTotal()" style="width: 100px;">
+                                    <option value="amount">₹ Amount</option>
+                                    <option value="percent">% Percent</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-col" id="sales-paid-amount-col" style="display: none;">
+                            <label>💵 Amount Paid:</label>
+                            <input type="number" id="sales-paid-amount" step="0.01" value="0" min="0" onchange="app.calculateChange()">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-col">
+                            <label>📝 Notes:</label>
+                            <textarea id="sales-notes" placeholder="Add any notes or special instructions..." rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Totals Section -->
+                <div class="invoice-totals-modern">
+                    <div class="totals-grid">
+                        <div class="total-row">
+                            <span>Subtotal:</span>
+                            <span id="sales-subtotal">₹0.00</span>
+                        </div>
+                        <div class="total-row" id="sales-discount-display" style="display:none; color: #059669;">
+                            <span>Discount:</span>
+                            <span id="sales-discount-amount">-₹0.00</span>
+                        </div>
+                        <div class="total-row" id="sales-gst-row" style="display:none">
+                            <span>GST (18%):</span>
+                            <span id="sales-gst">₹0.00</span>
+                        </div>
+                        <div class="total-row total-final">
+                            <span>💰 Grand Total:</span>
+                            <span id="sales-total">₹0.00</span>
+                        </div>
+                        <div class="total-row" id="sales-change-display" style="display:none; color: #059669; border-top: 1px dashed #e5e7eb; padding-top: 8px;">
+                            <span>💵 Change to Return:</span>
+                            <span id="sales-change">₹0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">💾 Save Invoice</button>
+                    <button type="button" class="btn" onclick="app.saveSalesAsDraft()">📄 Save as Draft</button>
+                    <button type="button" class="btn" onclick="app.closeModal('modal-sales')">❌ Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Purchase Invoice Form -->
+    <div class="modal modal-large" id="modal-purchase">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Purchase Invoice</h3>
+                <button class="close-btn" onclick="app.closeModal('modal-purchase')">&times;</button>
+            </div>
+            <form onsubmit="app.savePurchase(event)">
+                <input type="hidden" id="purchase-id">
+                
+                <div class="form-row">
+                    <div class="form-col">
+                        <label>Invoice Date:</label>
+                        <input type="date" id="purchase-date" required>
+                    </div>
+                    <div class="form-col">
+                        <label>Supplier: *</label>
+                        <select id="purchase-supplier" required>
+                            <option value="">Select Supplier</option>
+                        </select>
+                    </div>
+                </div>
+
+                <h4>Items</h4>
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="purchase-items"></tbody>
+                </table>
+                <button type="button" class="btn btn-small" onclick="app.addPurchaseItem()">+ Add Item</button>
+
+                <div class="invoice-totals">
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <span id="purchase-subtotal">₹0.00</span>
+                    </div>
+                    <div class="total-row" id="purchase-gst-row" style="display:none">
+                        <span>GST (18%):</span>
+                        <span id="purchase-gst">₹0.00</span>
+                    </div>
+                    <div class="total-row total-final">
+                        <span>Total:</span>
+                        <span id="purchase-total">₹0.00</span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save Invoice</button>
+                    <button type="button" class="btn" onclick="app.closeModal('modal-purchase')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Print Area for Barcodes (Hidden on screen, visible on print) -->
+    <div id="barcode-print-area" class="print-only" style="display: none;">
+        <!-- Barcode labels will be inserted here for printing -->
+    </div>
+
+    <!-- Barcode Libraries - Load before app.js -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+    
+    <script src="app.js" defer></script>
+</body>
+</html>
